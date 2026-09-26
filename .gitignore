@@ -1,0 +1,6 @@
+.env
+node_modules/
+tests/__pycache__/
+tests/results/*.png
+tests/results/*.json
+tests/results/*.html

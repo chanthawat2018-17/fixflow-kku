@@ -1,0 +1,7 @@
+{
+  "name": "fixflow-kku-checks",
+  "private": true,
+  "description": "Optional browser and security tests; the PHP application needs no Node build.",
+  "scripts": {"test": "node tests/integration.cjs", "test:browser": "node tests/browser.cjs"},
+  "devDependencies": {"playwright": "1.62.1"}
+}

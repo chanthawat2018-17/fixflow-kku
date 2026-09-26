@@ -1,0 +1,9 @@
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:8190:80"
+    environment:
+      APP_ENV: test
+  phpmyadmin:
+    ports: !override
+      - "127.0.0.1:8191:80"
