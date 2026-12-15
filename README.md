@@ -43,7 +43,7 @@ docker compose stop
 docker compose --profile tools down
 ```
 
-`stop` และ `down` ไม่ลบ named volumes; ฐานข้อมูล รูป และ Session จะยังอยู่ การเริ่มใหม่ไม่สร้างข้อมูลสาธิตซ้ำ อย่าใช้ `down -v` หากต้องการเก็บข้อมูล ทั้งโปรเจกต์ใช้ชื่อ `fixflow-kku` แยกจาก Lab เดิมและไม่เผยพอร์ตฐานข้อมูลออกสู่เครื่อง host
+`stop` และ `down` ไม่ลบ named volumes; ฐานข้อมูลและ Session จะยังอยู่ ส่วนรูปอยู่ในโฟลเดอร์ `uploads_fixflow` บนเครื่อง การเริ่มใหม่ไม่สร้างข้อมูลสาธิตซ้ำ อย่าใช้ `down -v` หากต้องการเก็บฐานข้อมูล ทั้งโปรเจกต์ใช้ชื่อ `fixflow-kku` แยกจาก Lab เดิมและไม่เผยพอร์ตฐานข้อมูลออกสู่เครื่อง host
 
 หากไม่ต้องการ phpMyAdmin ใช้ `docker compose up -d --build` ซึ่งไม่เปิด profile `tools` หากมีบริการอื่นใช้พอร์ต 8090/8091 ให้เปลี่ยนเฉพาะพอร์ตฝั่ง host ใน `compose.yaml`
 
@@ -66,6 +66,7 @@ Linux/macOS: คัดลอก `.env.example` เป็น `.env`, แทนร
 ```text
 app/          ฐานข้อมูล, Session, สิทธิ์, validation, transactions, views
 public/       จุดเข้าถึงจากเว็บเท่านั้น (index.php, attachment.php, assets)
+uploads_fixflow/ รูปอัปโหลดจริง แยกจาก public ไม่ส่งขึ้น GitHub
 database/     01-schema.sql และบัญชีฐานข้อมูลพร้อมสิทธิ์จำกัด
 docker/       PHP, Apache และ startup configuration
 bin/          CLI สร้างข้อมูลสาธิตและตัวช่วยทดสอบ (ไม่อยู่ใน document root)
@@ -73,7 +74,15 @@ docs/         ER, Data Dictionary, คู่มือสาธิต Security �
 tests/        integration/browser tests และ Docker override แยกชุดทดสอบ
 ```
 
-ไฟล์รูปอยู่ใน volume `/var/www/storage/uploads` นอก document root; เปิดผ่าน `attachment.php?id=...` ซึ่งตรวจสิทธิ์ก่อนอ่านไฟล์ทุกครั้ง
+ไฟล์รูปอยู่ที่ `C:\dbwebsec-lab\fixflow-kku\uploads_fixflow` และ Docker ผูกเข้า `/var/www/storage/uploads` นอก document root `/var/www/html` ตามแนวทาง Lab 12 เปิดจากเว็บผ่าน `attachment.php?id=...` เท่านั้น ซึ่งตรวจ Login และเจ้าของรายการหรือ Admin ก่อนอ่านไฟล์ทุกครั้ง Apache ปฏิเสธ URL `/uploads/`, `/uploads_fixflow/` และ `/storage/` รวมถึงปิดการตาม symlink จากโฟลเดอร์เว็บ
+
+รูปยังแสดงในหน้าแจ้งซ่อมสำหรับผู้มีสิทธิ์ตามปกติ การเปิด `attachment.php?id=...` ในแท็บใหม่ยังต้องตรวจสิทธิ์ การแยกโฟลเดอร์ไม่ได้ห้ามเจ้าของเครื่องหรือผู้ที่มีสิทธิ์อ่านไฟล์บน Windows เปิดรูปผ่าน Explorer การควบคุมกรณีนั้นต้องใช้สิทธิ์ Windows และบัญชีผู้ใช้เครื่องแยกต่างหาก
+
+รูปไม่ถูกส่งขึ้น GitHub และไม่รวมใน Docker build context เมื่อสำรองระบบให้สำรองทั้งฐานข้อมูลและโฟลเดอร์ `uploads_fixflow` การ Clone จาก GitHub มีเฉพาะโฟลเดอร์ว่างและไม่มีรูปจริง
+
+สำหรับระบบเก่าที่เก็บรูปใน named volume `fixflow-kku_uploads` ต้องคัดลอกรูปจาก container เดิมก่อนสร้าง web container ใหม่ตาม [วิธีย้ายที่เก็บรูป](docs/PRIVATE_UPLOADS.md) volume เดิมคงไว้เป็นสำเนาก่อนย้าย ไม่ใช่ที่เก็บรูปใหม่
+
+บนเครื่องนี้ย้ายรูปเดิมแล้วเมื่อ 2 ตุลาคม 2569 โดยตรวจ SHA256 ตรงกันก่อนเปลี่ยน mount ดู [ผลตรวจที่เก็บรูปแยก](docs/PRIVATE_UPLOADS_VERIFICATION.md) สำหรับสิทธิ์เปิดรูป URL ตรง และการทดสอบแยกจากเว็บหลัก
 
 ## การตั้งค่า
 

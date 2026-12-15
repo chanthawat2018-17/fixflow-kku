@@ -4,6 +4,12 @@ services:
       - "127.0.0.1:8190:80"
     environment:
       APP_ENV: test
+    volumes: !override
+      - ./app:/var/www/app:ro
+      - ./public:/var/www/html:ro
+      - ./bin:/var/www/bin:ro
+      - uploads:/var/www/storage/uploads
+      - sessions:/var/lib/php/sessions
   phpmyadmin:
     ports: !override
       - "127.0.0.1:8191:80"

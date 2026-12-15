@@ -4,3 +4,5 @@ tests/__pycache__/
 tests/results/*.png
 tests/results/*.json
 tests/results/*.html
+uploads_fixflow/*
+!uploads_fixflow/.gitkeep

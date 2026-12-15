@@ -95,7 +95,7 @@ function handle_request_action(string $action): void {
             }
             $files=prepare_uploads();
             $count=$id?(int)one('SELECT COUNT(*) AS n FROM attachments WHERE request_id=?',[$id])['n']:0;
-            if ($count-count($removed)+count($files)>5) { throw new HttpError(422,'เก็บรูปได้สูงสุด 5 รูปต่อรายการ'); }
+            if ($count-count($removed)+count($files)>5) { throw new UploadValidationError('เก็บรูปได้สูงสุด 5 รูปต่อรายการ','total_file_count'); }
             if (!$id) {
                 query("INSERT INTO repair_requests (user_id,equipment_id,title,description,equipment_snapshot,location_snapshot,type_snapshot,priority,repair_result) VALUES (?,?,?,?,?,?,?,?,'')",[(int)$GLOBALS['user']['user_id'],$equipmentId,$title,$description,$equipmentSnapshot,$locationSnapshot,$typeSnapshot,$priority]);
                 $id=(int)db()->insert_id;
@@ -109,6 +109,7 @@ function handle_request_action(string $action): void {
         db()->commit();
     } catch (Throwable $e) {
         db()->rollback(); cleanup_uploads($files);
+        if ($e instanceof UploadValidationError) { audit('upload_rejected',$e->reason); }
         if ($e instanceof HttpError && $e->status===403) { audit('access_denied','ปฏิเสธการแก้ไขรายการ'); }
         throw $e;
     }

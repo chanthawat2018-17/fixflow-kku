@@ -20,7 +20,7 @@ services:
       - ./app:/var/www/app:ro
       - ./public:/var/www/html:ro
       - ./bin:/var/www/bin:ro
-      - uploads:/var/www/storage/uploads
+      - ./uploads_fixflow:/var/www/storage/uploads
       - sessions:/var/lib/php/sessions
     depends_on:
       db:
@@ -56,5 +56,6 @@ services:
         condition: service_healthy
 volumes:
   database:
+  # Retain the old volume as a migration backup; tests still use their own volume.
   uploads:
   sessions:
