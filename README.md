@@ -7,10 +7,11 @@ Campus Maintenance Request and Tracking System · CP423324 Database & Web Securi
 
 ## เริ่มใช้งานบน Windows
 
-ติดตั้งและเปิด Docker Desktop ให้พร้อมใช้ Linux containers จากนั้นเปิด PowerShell:
+ติดตั้งและเปิด Docker Desktop ให้พร้อมใช้ Linux containers จากนั้นโคลนโปรเจกต์และรันคำสั่งใน PowerShell
 
 ```powershell
-cd C:\dbwebsec-lab\fixflow-kku
+git clone https://github.com/chanthawat2018-17/fixflow-kku.git
+Set-Location fixflow-kku
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
@@ -116,7 +117,9 @@ Log ไม่เก็บ password, session ID หรือ CSRF Token บัญ
 - [ER และความสัมพันธ์ 6 Entity](docs/ER.md)
 - [Data Dictionary และสิทธิ์ฐานข้อมูล](docs/DATA_DICTIONARY.md)
 - [ลำดับสาธิต Security](docs/SECURITY_DEMO.md)
-- [ผลทดสอบและภาพหน้าจอ](docs/TEST_REPORT.md)
+- [รายงานผลการทดสอบ](docs/TEST_REPORT.md)
+- [คู่มืออธิบายโค้ดสำหรับสมาชิก 6 คน](docs/PRESENTATION_6_MEMBERS.md)
+- [วิธีจัดเก็บและย้ายรูปแนบ](docs/PRIVATE_UPLOADS.md)
 
 อ้างอิงแนวคิดจากสไลด์วิชาเรื่อง PHP/MySQL, Login/Logout, Session Security, SQL Injection, Input Validation, XSS และ Authorization/CSRF การใช้ 6 Entity และประเภทอุปกรณ์ตายตัวเป็นข้อสรุปจากผู้ใช้ **ยังไม่ได้ตรวจไฟล์ข้อกำหนดโครงงานฉบับปรับปรุงที่ไม่พบในเครื่อง**
 
@@ -125,7 +128,7 @@ Log ไม่เก็บ password, session ID หรือ CSRF Token บัญ
 Node.js ใช้เฉพาะชุดทดสอบ ไม่จำเป็นต่อการเปิดเว็บ ชุดเบราว์เซอร์ใช้ Google Chrome ที่ติดตั้งในเครื่อง
 
 ```powershell
-cd C:\dbwebsec-lab\fixflow-kku
+# รันจากโฟลเดอร์ fixflow-kku
 npm install
 docker compose -p fixflow-kku-test -f compose.yaml -f tests/compose.test.yaml up -d --build
 npm test
